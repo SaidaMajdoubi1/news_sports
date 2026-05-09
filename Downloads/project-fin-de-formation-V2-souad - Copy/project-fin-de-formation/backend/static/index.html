@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Press Review</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@0.27.2/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff6b35;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #ff6b35;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e55a28;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .article-card {
+            background: #0f3460;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #1a5276;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .article-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #1a5276 0%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: #ff6b35;
+            overflow: hidden;
+        }
+
+        .article-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .article-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .sport-badge {
+            background: #ff6b35;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .importance-score {
+            background: #06a77d;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .article-title {
+            padding: 0 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .translation-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 10px 15px;
+            border-top: 1px solid #1a5276;
+            border-bottom: 1px solid #1a5276;
+        }
+
+        .translation-tabs button {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            border: 2px solid #555;
+            color: #aaa;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .translation-tabs button.active {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .translation-tabs button:hover {
+            border-color: #ff6b35;
+            color: #ff6b35;
+        }
+
+        /* ---- Structured summary ---- */
+        .article-summary {
+            padding: 12px 15px 15px;
+            min-height: 80px;
+        }
+
+        .summary-headline {
+            font-size: 0.88em;
+            font-weight: 700;
+            color: #ff9057;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        .summary-facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .fact-chip {
+            background: rgba(255,107,53,0.15);
+            border: 1px solid rgba(255,107,53,0.35);
+            color: #ffb08a;
+            font-size: 0.75em;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .summary-narrative {
+            color: #b0b8c8;
+            font-size: 0.88em;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .summary-plain {
+            color: #b0b8c8;
+            font-size: 0.88em;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-footer {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #1a5276;
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .article-source {
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .article-date {
+            color: #888;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #ff6b35;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #c0392b;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1>🏆 Sports Press Review</h1>
+                <div class="header-buttons">
+                    <button class="btn btn-primary" @click="generateReview" :disabled="loading">
+                        {{ loading ? 'Generating...' : 'Generate Review' }}
+                    </button>
+                </div>
+            </div>
+
+            <div v-if="error" class="error">{{ error }}</div>
+
+            <div v-if="loading" class="loading">Loading articles...</div>
+
+            <div v-else-if="!articles || articles.length === 0" class="no-data">
+                No articles available. Click "Generate Review" to fetch sports news.
+            </div>
+
+            <div v-else class="articles-grid">
+                <div v-for="article in articles" :key="article.id" class="article-card">
+                    <!-- Image -->
+                    <div class="article-image">
+                        <img v-if="article.image_url" :src="article.image_url" :alt="article.title" />
+                        <span v-else>📰</span>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="article-header">
+                        <span class="sport-badge">{{ article.sport }}</span>
+                        <span class="importance-score">{{ (article.importance_score * 100).toFixed(0) }}%</span>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="article-title">{{ article.title }}</div>
+
+                    <!-- Translation Tabs -->
+                    <div v-if="article.translations" class="translation-tabs">
+                        <button v-for="lang in ['en', 'fr', 'ar']" :key="lang" @click="activeTab[article.id] = lang"
+                            :class="{ active: (activeTab[article.id] || 'en') === lang }">
+                            {{ lang.toUpperCase() }}
+                        </button>
+                    </div>
+
+                    <!-- Structured Summary -->
+                    <div class="article-summary">
+                        <template v-if="parseSummary(getDisplaySummary(article)).hasStructure">
+                            <!-- Headline -->
+                            <div v-if="parseSummary(getDisplaySummary(article)).headline"
+                                 class="summary-headline">
+                                {{ parseSummary(getDisplaySummary(article)).headline }}
+                            </div>
+                            <!-- Key-fact chips -->
+                            <div v-if="parseSummary(getDisplaySummary(article)).facts.length"
+                                 class="summary-facts">
+                                <span v-for="chip in parseSummary(getDisplaySummary(article)).facts"
+                                      :key="chip" class="fact-chip">{{ chip }}</span>
+                            </div>
+                            <!-- Narrative prose -->
+                            <div v-if="parseSummary(getDisplaySummary(article)).narrative"
+                                 class="summary-narrative">
+                                {{ parseSummary(getDisplaySummary(article)).narrative }}
+                            </div>
+                        </template>
+                        <!-- Fallback: plain text -->
+                        <div v-else class="summary-plain">
+                            {{ getDisplaySummary(article) || 'No summary available.' }}
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="article-footer">
+                        <span class="article-source">📍 {{ article.source }}</span>
+                        <span class="article-date">{{ formatDate(article.published_date) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    articles: [],
+                    loading: false,
+                    error: null,
+                    activeTab: {}
+                }
+            },
+            async mounted() {
+                await this.loadArticles();
+            },
+            methods: {
+                async loadArticles() {
+                    this.loading = true;
+                    this.error = null;
+                    try {
+                        const response = await axios.get('http://127.0.0.1:8000/api/v1/review');
+                        const data = response.data;
+
+                        // Extract articles from structured review
+                        if (data.articles && Array.isArray(data.articles)) {
+                            this.articles = data.articles;
+                        } else if (data.sections && data.sections.by_sport) {
+                            // Flatten articles from by_sport sections
+                            const allArticles = [];
+                            for (const sport in data.sections.by_sport) {
+                                allArticles.push(...data.sections.by_sport[sport]);
+                            }
+                            this.articles = allArticles;
+                        }
+
+                        // Initialize active tabs
+                        this.articles.forEach(article => {
+                            this.activeTab[article.id] = 'en';
+                        });
+                    } catch (e) {
+                        this.error = 'Failed to load review. Try generating one first.';
+                        console.error(e);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                async generateReview() {
+                    this.loading = true;
+                    this.error = null;
+                    try {
+                        await axios.post('http://127.0.0.1:8000/api/v1/generate-review');
+                        await this.loadArticles();
+                    } catch (e) {
+                        this.error = 'Failed to generate review. Please try again.';
+                        console.error(e);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                getDisplaySummary(article) {
+                    const tab = this.activeTab[article.id] || 'en';
+                    if (article.translations && article.translations[tab]) {
+                        return article.translations[tab];
+                    }
+                    return article.summary || '';
+                },
+                /**
+                 * Splits the structured summary string produced by summarize_service.py
+                 * into its three parts: headline, key-fact chips, and narrative prose.
+                 *
+                 * Expected format (sections separated by \n\n):
+                 *   LINE 0 – headline
+                 *   LINE 1 – "Team A vs. Team B | Score: 3-1 | Players: X, Y"  (optional)
+                 *   LINE 2 – narrative prose
+                 */
+                parseSummary(raw) {
+                    const empty = { hasStructure: false, headline: '', facts: [], narrative: '' };
+                    if (!raw || typeof raw !== 'string') return empty;
+
+                    const sections = raw.split(/\n\n+/).map(s => s.trim()).filter(Boolean);
+
+                    // Need at least 2 sections to be considered structured
+                    if (sections.length < 2) return empty;
+
+                    const headline = sections[0] || '';
+
+                    // Detect the facts line: contains " | " separators
+                    let factsLine = '';
+                    let narrative = '';
+                    if (sections.length >= 3 && sections[1].includes(' | ')) {
+                        factsLine = sections[1];
+                        narrative = sections.slice(2).join(' ');
+                    } else if (sections.length === 2 && sections[1].includes(' | ')) {
+                        factsLine = sections[1];
+                    } else {
+                        narrative = sections.slice(1).join(' ');
+                    }
+
+                    // Split facts line into individual chips
+                    const facts = factsLine
+                        ? factsLine.split(' | ').map(f => f.trim()).filter(Boolean)
+                        : [];
+
+                    return { hasStructure: true, headline, facts, narrative };
+                },
+                formatDate(dateStr) {
+                    if (!dateStr) return 'Unknown date';
+                    try {
+                        const date = new Date(dateStr);
+                        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    } catch {
+                        return dateStr;
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,64 @@
+# Frontend dependencies
+proje-fin-de-formation-front/node_modules/
+proje-fin-de-formation-front/dist/
+proje-fin-de-formation-front/.vite/
+proje-fin-de-formation-front/coverage/
+
+# Backend dependencies
+project-fin-de-formation/venv/
+project-fin-de-formation/__pycache__/
+project-fin-de-formation/.pytest_cache/
+project-fin-de-formation/.env
+project-fin-de-formation/.env.local
+
+# Python
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.env.local
+.env.*.local
+
+# Logs
+logs/
+npm_output.txt
+node_v.txt
+
+# Lock files (optional - comment out if you want to track them)
+# package-lock.json
+# bun.lockb
+
+# Cache
+.cache/
+.parcel-cache
+
+# Testing
+.nyc_output/
+coverage/

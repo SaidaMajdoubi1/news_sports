@@ -1,0 +1,10 @@
+{
+  "name": "sporty-feed-src-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix .. run dev",
+    "build": "npm --prefix .. run build",
+    "lint": "npm --prefix .. run lint",
+    "test": "npm --prefix .. run test"
+  }
+}
